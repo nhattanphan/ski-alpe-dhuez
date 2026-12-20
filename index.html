@@ -38,9 +38,9 @@ a{color:var(--mag)}
 .sum span{font-size:14px;color:var(--soft)}
 #map{width:100%;height:auto;display:block;background:var(--land);border-radius:14px}
 .maplinks{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-weight:600}
-.tabs{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5;width:min(460px,calc(100% - 24px));background:light-dark(#ffffffd9,#13252ed9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:26px;box-shadow:0 8px 28px #0d1c2433}
-.tabs .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:6px}
-.tabs a{min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:20px;font-size:13px;font-weight:600;color:var(--soft);text-decoration:none}
+.tabs{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5;width:min(520px,calc(100% - 16px));background:light-dark(#ffffffd9,#13252ed9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:26px;box-shadow:0 8px 28px #0d1c2433}
+.tabs .wrap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:6px}
+.tabs a{min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:20px;font-size:12px;font-weight:600;color:var(--soft);white-space:nowrap;text-decoration:none}
 .tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tabs a[aria-selected=true]{background:var(--ink);color:var(--land)}
 .tabs a:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
@@ -74,6 +74,7 @@ html{touch-action:pan-x pan-y}
 <nav class="tabs" aria-label="Các mục"><div class="wrap" role="tablist">
   <a href="#ban-do" role="tab"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>Bản đồ</a>
   <a href="#lich-trinh" role="tab"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Lịch trình</a>
+  <a href="#nha-o" role="tab"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>Nhà ở</a>
   <a href="#chi-phi" role="tab"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5A4 4 0 1 0 15.5 15.5M7 11h6M7 13.5h6"/></svg>Chi phí</a>
   <a href="#luu-y" role="tab"><svg viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/></svg>Lưu ý</a>
 </div></nav>
@@ -196,14 +197,59 @@ details summary{cursor:pointer;font-weight:800;font-size:18px;min-height:44px;di
 </div></section>
 
 <style>
+.home{display:grid;gap:16px}
+.card{background:light-dark(#fff,#0f2029);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card h3{margin:0 0 4px;font-size:20px;font-weight:800}
+.card .sub{color:var(--soft);margin:0 0 12px}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 12px}
+.facts div{background:var(--sea);border-radius:12px;padding:10px 12px}
+.facts b{display:block;font-size:20px;font-weight:800;line-height:1.2}.facts span{font-size:14px;color:var(--soft)}
+.card ul{margin:0 0 12px;padding-left:20px}.card li{margin:4px 0}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btns a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;background:var(--ink);color:var(--land);font-weight:600;text-decoration:none}
+.btns a.alt{background:none;color:var(--ink);border:1px solid var(--line)}
+.card.todo{border:2px dashed var(--mag)}
+</style>
+<section id="nha-o" class="panel"><div class="wrap">
+  <h2>Nhà ở</h2>
+  <div class="home">
+    <div class="card">
+      <h3>Đêm 24 và 25/12 · Huez</h3>
+      <p class="sub">Résidence l'Atrium, rue de la Meije, 38750 Huez</p>
+      <div class="facts">
+        <div><b>Thứ năm 24/12</b><span>nhận phòng từ 14:00</span></div>
+        <div><b>Thứ bảy 26/12</b><span>trả phòng trước 10:00</span></div>
+        <div><b>35 m²</b><span>2 phòng ngủ, tối đa 4 người</span></div>
+        <div><b>337,6 €</b><span>Tân đã trả · không hoàn tiền</span></div>
+      </div>
+      <ul>
+        <li>Cách nhận chìa khoá: chủ nhà sẽ báo, Tân nhắn hỏi trước vì xe buýt đến lúc 16:12.</li>
+        <li>Không hút thuốc (kể cả thuốc lá điện tử), không mang thú cưng.</li>
+        <li>Lên khu trượt: cáp treo miễn phí Huez Express từ Huez lên Alpe d'Huez.</li>
+      </ul>
+      <div class="btns">
+        <a href="https://www.google.com/maps/search/?api=1&amp;query=L%27Atrium+Rue+de+la+Meije+38750+Huez" target="_blank" rel="noopener">Chỉ đường đến nhà</a>
+        <a class="alt" href="https://www.airbnb.fr/trips/v1/1837251601066030440" target="_blank" rel="noopener">Đặt phòng Airbnb (tài khoản Tân)</a>
+      </div>
+    </div>
+    <div class="card todo">
+      <h3>Đêm 26/12 · chưa có</h3>
+      <p class="sub">Còn thiếu chỗ ngủ đêm thứ bảy, trước ngày đi Villard-de-Lans và về Paris.</p>
+      <ul>
+        <li>Ở lại Alpe d'Huez hoặc Huez: tiện trượt thêm buổi sáng chủ nhật.</li>
+        <li>Ngủ ở Grenoble: tiện đi Villard-de-Lans và gần ga tàu 20:47.</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<style>
 .notes ul{margin:0;padding-left:20px}.notes li{margin:6px 0}
 footer{padding:24px 0 40px;color:var(--soft);font-size:13px}
 </style>
 <section id="luu-y" class="panel notes"><div class="wrap">
   <h2>Cần lưu ý</h2>
   <ul>
-    <li><b>Nhà 2 đêm đầu:</b> căn hộ 35 m², 2 phòng ngủ, tối đa 4 người, ở <b>Résidence l'Atrium, rue de la Meije, 38750 Huez</b>. Nhận phòng thứ năm 24/12 từ 14:00, trả phòng thứ bảy 26/12 trước 10:00. Cách nhận phòng: chủ nhà sẽ báo sau (Tân nhắn hỏi). Không hút thuốc, kể cả thuốc lá điện tử; không mang thú cưng. Đã trả 337,6 €, không hoàn tiền nếu huỷ. Từ Huez lên Alpe d'Huez có cáp treo miễn phí Huez Express. <a href="https://www.google.com/maps/search/?api=1&amp;query=L%27Atrium+Rue+de+la+Meije+38750+Huez" target="_blank" rel="noopener">Chỉ đường đến nhà</a> · <a href="https://www.airbnb.fr/trips/v1/1837251601066030440" target="_blank" rel="noopener">Đặt phòng trên Airbnb</a> (chỉ tài khoản của Tân mở được).</li>
-    <li><b>Còn thiếu đêm thứ bảy 26/12.</b> Có thể tìm ở Alpe d'Huez, Huez hoặc ngủ ở Grenoble cho tiện đi Villard sáng chủ nhật.</li>
     <li><b>Chủ nhật 27/12:</b> xuống núi bằng chuyến sáng. Chuyến 17:33 đến Grenoble 20:15, chỉ còn 32 phút trước tàu 20:47.</li>
     <li>Đi Villard-de-Lans: xe Cars Région T64 hoặc T65 từ bến xe Grenoble, khoảng 1 giờ. Tìm chỗ gửi hành lý ở Grenoble trước.</li>
     <li>Đặt xe Transaltitude trên transaltitude.fr, có mặt trước giờ xe chạy 15 phút.</li>
@@ -308,7 +354,7 @@ addEventListener("resize",()=>{if(!Z.hidden)fit()});
 for(const t of["gesturestart","gesturechange"])document.addEventListener(t,e=>e.preventDefault(),{passive:false});
 document.addEventListener("touchmove",e=>{if(e.touches.length>1&&Z.hidden)e.preventDefault()},{passive:false});
 }
-const TABS=["ban-do","lich-trinh","chi-phi","luu-y"];
+const TABS=["ban-do","lich-trinh","nha-o","chi-phi","luu-y"];
 function show(){const h=location.hash.slice(1),cur=TABS.includes(h)?h:TABS[0];
  TABS.forEach(id=>{$(id).hidden=id!==cur});
  document.querySelectorAll(".tabs a").forEach(a=>a.setAttribute("aria-selected",a.getAttribute("href")==="#"+cur))}
