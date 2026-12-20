@@ -72,8 +72,8 @@ html{touch-action:pan-x pan-y}
   </div>
 </div></header>
 <nav class="tabs" aria-label="Các mục"><div class="wrap" role="tablist">
-  <a href="#ban-do" role="tab"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>Bản đồ</a>
   <a href="#lich-trinh" role="tab"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Lịch trình</a>
+  <a href="#ban-do" role="tab"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>Bản đồ</a>
   <a href="#nha-o" role="tab"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>Nhà ở</a>
   <a href="#chi-phi" role="tab"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5A4 4 0 1 0 15.5 15.5M7 11h6M7 13.5h6"/></svg>Chi phí</a>
   <a href="#luu-y" role="tab"><svg viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/></svg>Lưu ý</a>
@@ -131,6 +131,18 @@ html{touch-action:pan-x pan-y}
 .step time{font-weight:800;color:var(--brown)}
 .step b{display:block;font-weight:600}.step span{font-size:14px;color:var(--soft)}
 .step.todo time{color:var(--mag)}
+.tixbtn{margin-top:8px;min-height:36px;padding:0 14px;border-radius:18px;background:var(--sea);color:var(--ink);font-size:14px;font-weight:800}
+#tix{position:fixed;inset:0;z-index:15;background:#0b1419b3;display:flex;align-items:flex-end;justify-content:center}
+#tix[hidden]{display:none}
+#tix .sheet{background:var(--land);width:min(560px,100%);max-height:85vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 18px calc(24px + env(safe-area-inset-bottom))}
+#tix h3{margin:0 0 4px;font-size:20px}#tix .sub{margin:0 0 12px;color:var(--soft);font-size:14px}
+.tp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.tp img{width:64px;height:64px;object-fit:cover;border-radius:10px;cursor:zoom-in;vertical-align:middle;margin-right:10px}
+.tp .nm{font-weight:800}.tp .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.tp .acts label,.tp .acts button{min-height:40px;display:inline-flex;align-items:center;padding:0 12px;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;background:var(--ink);color:var(--land)}
+.tp .acts button.rm{background:none;color:var(--mag);border:1px solid var(--line)}
+.tp input[type=file]{display:none}
+
 </style>
 <section id="lich-trinh" class="panel"><div class="wrap">
   <h2>Lịch trình</h2>
@@ -255,6 +267,7 @@ footer{padding:24px 0 40px;color:var(--soft);font-size:13px}
     <li>Đặt xe Transaltitude trên transaltitude.fr, có mặt trước giờ xe chạy 15 phút.</li>
   </ul>
 </div></section>
+<div id="tix" hidden role="dialog" aria-modal="true" aria-labelledby="tix-h"><div class="sheet"><div style="display:flex;justify-content:space-between;gap:10px;align-items:start"><div><h3 id="tix-h">Vé</h3><p class="sub" id="tix-sub"></p></div><button type="button" id="tix-x" class="del" aria-label="Đóng" style="font-size:20px">✕</button></div><div id="tix-list"></div><p class="small" id="tix-msg" role="status"></p><p class="small">Ảnh chụp màn hình vé hoặc file PDF. Ai có link trang đều xem được vé.</p></div></div>
 <div id="zoom" hidden role="dialog" aria-modal="true" aria-label="Xem ảnh phóng to"><img id="zimg" alt=""><button class="x" id="zx" type="button" aria-label="Đóng">✕</button><div class="zb"><button type="button" id="zout" aria-label="Thu nhỏ">−</button><button type="button" id="zfit" aria-label="Vừa màn hình" style="font-size:15px;font-weight:800">Vừa</button><button type="button" id="zin" aria-label="Phóng to">+</button></div></div>
 <footer><div class="wrap">Kế hoạch cập nhật ngày 20/12/2026.</div></footer>
 
@@ -265,22 +278,23 @@ try{
  const {initializeApp}=await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js");
  const {getFirestore,collection,addDoc,deleteDoc,doc,onSnapshot}=await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js");
  const fs=getFirestore(initializeApp(FIREBASE_CONFIG)),col=collection(fs,"expenses");
- ready({add:d=>addDoc(col,d),del:id=>deleteDoc(doc(fs,"expenses",id)),watch:(ok,bad)=>onSnapshot(col,q=>ok(q.docs.map(d=>({id:d.id,...d.data()}))),bad)});
+ const {setDoc}=await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js"),tcol=collection(fs,"tickets");
+ ready({tset:(id,d)=>setDoc(doc(fs,"tickets",id),d),tdel:id=>deleteDoc(doc(fs,"tickets",id)),twatch:(ok,bad)=>onSnapshot(tcol,q=>ok(q.docs.map(d=>({id:d.id,...d.data()}))),bad),add:d=>addDoc(col,d),del:id=>deleteDoc(doc(fs,"expenses",id)),watch:(ok,bad)=>onSnapshot(col,q=>ok(q.docs.map(d=>({id:d.id,...d.data()}))),bad)});
 }catch(e){ready(null)}
 </script>
 <script>
 {
 const STEPS=[
- [0,"10:14","Tàu Paris → Grenoble","TGV inOui, đến 13:14"],
- [0,"14:30","Xe lên Alpe d'Huez","Transaltitude, đến 16:12"],
+ [0,"10:14","Tàu Paris → Grenoble","TGV inOui, đến 13:14",0,"tau-di"],
+ [0,"14:30","Xe lên Alpe d'Huez","Transaltitude, đến 16:12",0,"xe-len"],
  [0,"16:30","Nhận nhà ở Huez","L'Atrium, rue de la Meije, nhận từ 14:00"],
  [1,"Cả ngày","Tập ở khu miễn phí","Jeux, Rif Nel–Clarines, không cần vé"],
  [2,"10:00","Trả nhà Huez","Trả trước 10:00, gửi đồ rồi đi trượt"],
  [2,"Cả ngày","Trượt có forfait","Vé thứ bảy 42,5 €/người"],
  [2,"Tối","Chỗ ở đêm thứ bảy","Chưa có nhà",1],
- [3,"Sáng","Xe xuống Grenoble","Giờ chưa chốt",1],
- [3,"Trưa","Đi Villard-de-Lans","Xe T64/T65, ~1 giờ"],
- [3,"20:47","Tàu Grenoble → Paris","Đến Gare de Lyon 23:46"]];
+ [3,"Sáng","Xe xuống Grenoble","Giờ chưa chốt",1,"xe-xuong"],
+ [3,"Trưa","Đi Villard-de-Lans","Xe T64/T65, ~1 giờ",0,"xe-villard"],
+ [3,"20:47","Tàu Grenoble → Paris","Đến Gare de Lyon 23:46",0,"tau-ve"]];
 const DAYS=["Thứ năm 24/12","Thứ sáu 25/12","Thứ bảy 26/12","Chủ nhật 27/12"];
 const COSTS=[["Tàu khứ hồi",500],["Xe buýt",200],["Nhà Huez 2 đêm",337.6],["Chỗ ở đêm 26/12",200],["Forfait thứ bảy",170],["Thuê đồ trượt",280],["Ăn uống",360]];
 const PEOPLE=["Tân","Thảo chị","Thảo em","Trí"];
@@ -288,7 +302,7 @@ const eur=n=>(Math.round(n*100)/100).toLocaleString("fr-FR",{maximumFractionDigi
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const estT=COSTS.reduce((s,c)=>s+c[1],0);
 $("est").innerHTML=COSTS.map(c=>`<li><span>${c[0]}</span><b>${eur(c[1])}</b></li>`).join("")+`<li><b>Tổng dự trù</b><b>${eur(estT)} · ${eur(estT/4)}/người</b></li>`;
-$("days-list").innerHTML=DAYS.map((d,i)=>`<div class="day"><h3>${d}</h3>${STEPS.filter(s=>s[0]===i).map(s=>`<div class="step${s[4]?" todo":""}"><time>${s[1]}</time><div><b>${s[2]}</b><span>${s[3]}</span></div></div>`).join("")}</div>`).join("");
+$("days-list").innerHTML=DAYS.map((d,i)=>`<div class="day"><h3>${d}</h3>${STEPS.filter(s=>s[0]===i).map(s=>`<div class="step${s[4]?" todo":""}"><time>${s[1]}</time><div><b>${s[2]}</b><span>${s[3]}</span>${s[5]?`<button type="button" class="tixbtn" data-k="${s[5]}">Vé · <span data-n="${s[5]}">0/4</span></button>`:""}</div></div>`).join("")}</div>`).join("");
 $("f-payer").innerHTML=PEOPLE.map(p=>`<option>${p}</option>`).join("");
 $("f-split").innerHTML=PEOPLE.map((p,i)=>`<label><input type="checkbox" id="f-s${i}" value="${p}" checked>${p}</label>`).join("");
 let rows=[],db=null,armed=null;
@@ -338,6 +352,7 @@ function fit(){const g=base();sc=1;tx=g.x;ty=g.y;ap()}
 function clamp(){const g=base(),W=g.w*sc,H=g.h*sc;tx=W<=g.r.width?(g.r.width-W)/2:Math.min(0,Math.max(g.r.width-W,tx));ty=H<=g.r.height?(g.r.height-H)/2:Math.min(0,Math.max(g.r.height-H,ty))}
 function zoomAt(f,cx,cy){const n=Math.min(8,Math.max(1,sc*f));tx=cx-(cx-tx)*n/sc;ty=cy-(cy-ty)*n/sc;sc=n;clamp();ap()}
 I.style.position="absolute";I.style.left="0";I.style.top="0";
+window.openZoom=(src,alt)=>{I.src=src;I.alt=alt||"";Z.hidden=false;document.body.style.overflow="hidden";if(I.complete)fit();else I.onload=fit;$("zx").focus()};
 document.querySelectorAll(".zoomable").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();I.src=a.getAttribute("href");I.alt=a.querySelector("img").alt;Z.hidden=false;document.body.style.overflow="hidden";if(I.complete)fit();else I.onload=fit;$("zx").focus()}));
 const close=()=>{Z.hidden=true;document.body.style.overflow="";P.clear()};
 $("zx").onclick=close;addEventListener("keydown",e=>{if(e.key==="Escape"&&!Z.hidden)close()});
@@ -354,7 +369,35 @@ addEventListener("resize",()=>{if(!Z.hidden)fit()});
 for(const t of["gesturestart","gesturechange"])document.addEventListener(t,e=>e.preventDefault(),{passive:false});
 document.addEventListener("touchmove",e=>{if(e.touches.length>1&&Z.hidden)e.preventDefault()},{passive:false});
 }
-const TABS=["ban-do","lich-trinh","nha-o","chi-phi","luu-y"];
+{
+const K={"tau-di":"Tàu Paris → Grenoble · T5 24/12","xe-len":"Xe Grenoble → Alpe d'Huez · T5 24/12","xe-xuong":"Xe xuống Grenoble · CN 27/12","xe-villard":"Xe đi Villard-de-Lans · CN 27/12","tau-ve":"Tàu Grenoble → Paris · CN 27/12"};
+let T={},cur=null,tdb=null;
+const tkey=(k,i)=>k+"_"+i;
+function counts(){document.querySelectorAll("[data-n]").forEach(e=>{const k=e.dataset.n;e.textContent=PEOPLE.filter((p,i)=>T[tkey(k,i)]).length+"/4"})}
+function draw(){if(!cur)return;$("tix-h").textContent="Vé";$("tix-sub").textContent=K[cur];
+ $("tix-list").innerHTML=PEOPLE.map((p,i)=>{const t=T[tkey(cur,i)];return `<div class="tp"><div>${t?`<img src="${t.img}" alt="Vé của ${p}" data-i="${i}">`:""}<span class="nm">${p}</span>${t?"":` <span class="small">chưa có vé</span>`}</div><div class="acts"><label for="tf-${i}">${t?"Đổi":"Thêm vé"}</label><input type="file" id="tf-${i}" data-i="${i}" accept="image/*,application/pdf">${t?`<button type="button" class="rm" data-i="${i}">Xoá</button>`:""}</div></div>`}).join("")}
+const open=k=>{cur=k;draw();$("tix").hidden=false;document.body.style.overflow="hidden"};
+const shut=()=>{$("tix").hidden=true;cur=null;document.body.style.overflow=""};
+document.addEventListener("click",e=>{const b=e.target.closest(".tixbtn");if(b)open(b.dataset.k)});
+$("tix-x").onclick=shut;$("tix").addEventListener("click",e=>{if(e.target.id==="tix")shut()});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("tix").hidden&&$("zoom").hidden)shut()});
+$("tix-list").addEventListener("click",async e=>{const im=e.target.closest("img[data-i]");if(im){window.openZoom(im.src,im.alt);return}
+ const rm=e.target.closest(".rm");if(rm&&tdb){if(rm.dataset.sure){try{await tdb.tdel(tkey(cur,rm.dataset.i))}catch(err){$("tix-msg").textContent="Không xoá được."}}else{rm.dataset.sure=1;rm.textContent="Xoá thật?"}}});
+async function pdfToCanvas(file){
+ if(!window.pdfjsLib){await new Promise((ok,bad)=>{const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";sc.onload=ok;sc.onerror=bad;document.head.append(sc)});pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"}
+ const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise,pg=await pdf.getPage(1),vp=pg.getViewport({scale:2}),c=document.createElement("canvas");c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext("2d"),viewport:vp}).promise;return c}
+async function imgToCanvas(file){const u=URL.createObjectURL(file),im=new Image();im.src=u;await im.decode();const c=document.createElement("canvas");c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext("2d").drawImage(im,0,0);URL.revokeObjectURL(u);return c}
+function shrink(src){for(let w of[1600,1300,1000,800]){const r=Math.min(1,w/Math.max(src.width,src.height)),c=document.createElement("canvas");c.width=Math.round(src.width*r);c.height=Math.round(src.height*r);const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(src,0,0,c.width,c.height);for(const q of[.85,.7,.55]){const d=c.toDataURL("image/jpeg",q);if(d.length<850000)return d}}return null}
+$("tix-list").addEventListener("change",async e=>{const f=e.target.files?.[0];if(!f||!cur)return;const i=+e.target.dataset.i,k=cur;
+ if(!tdb){$("tix-msg").textContent="Chưa kết nối.";return}
+ $("tix-msg").textContent="Đang tải vé lên…";
+ try{const c=f.type==="application/pdf"?await pdfToCanvas(f):await imgToCanvas(f),img=shrink(c);if(!img)throw 0;
+  await tdb.tset(tkey(k,i),{step:k,person:PEOPLE[i],img,at:Date.now()});$("tix-msg").textContent="Đã lưu vé của "+PEOPLE[i]+"."}
+ catch(err){$("tix-msg").textContent="Không lưu được vé. Thử ảnh chụp màn hình."}});
+(async()=>{for(let k=0;k<50&&!window.FS;k++)await new Promise(r=>setTimeout(r,100));tdb=await window.FS;if(!tdb)return;
+ tdb.twatch(list=>{T={};for(const t of list)T[t.id]=t;counts();draw()},()=>{})})();
+}
+const TABS=["lich-trinh","ban-do","nha-o","chi-phi","luu-y"];
 function show(){const h=location.hash.slice(1),cur=TABS.includes(h)?h:TABS[0];
  TABS.forEach(id=>{$(id).hidden=id!==cur});
  document.querySelectorAll(".tabs a").forEach(a=>a.setAttribute("aria-selected",a.getAttribute("href")==="#"+cur))}
