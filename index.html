@@ -38,8 +38,8 @@ a{color:var(--mag)}
 .sum span{font-size:14px;color:var(--soft)}
 #map{width:100%;height:auto;display:block;background:var(--land);border-radius:14px}
 .maplinks{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-weight:600}
-.tabs{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5;width:min(520px,calc(100% - 16px));background:light-dark(#ffffffd9,#13252ed9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:26px;box-shadow:0 8px 28px #0d1c2433}
-.tabs .wrap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:6px}
+.tabs{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5;width:min(560px,calc(100% - 12px));background:light-dark(#ffffffd9,#13252ed9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:26px;box-shadow:0 8px 28px #0d1c2433}
+.tabs .wrap{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;padding:6px}
 .tabs a{min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:20px;font-size:12px;font-weight:600;color:var(--soft);white-space:nowrap;text-decoration:none}
 .tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tabs a[aria-selected=true]{background:var(--ink);color:var(--land)}
@@ -72,9 +72,10 @@ html{touch-action:pan-x pan-y}
   </div>
 </div></header>
 <nav class="tabs" aria-label="Các mục"><div class="wrap" role="tablist">
-  <a href="#lich-trinh" role="tab"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Lịch trình</a>
+  <a href="#lich-trinh" role="tab"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Lịch</a>
   <a href="#ban-do" role="tab"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>Bản đồ</a>
-  <a href="#nha-o" role="tab"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>Nhà ở</a>
+  <a href="#nha-o" role="tab"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>Nhà</a>
+  <a href="#viec" role="tab"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/></svg>Việc</a>
   <a href="#chi-phi" role="tab"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5A4 4 0 1 0 15.5 15.5M7 11h6M7 13.5h6"/></svg>Chi phí</a>
   <a href="#luu-y" role="tab"><svg viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/></svg>Lưu ý</a>
 </div></nav>
@@ -180,6 +181,30 @@ button{font:inherit;font-weight:800;min-height:44px;border-radius:12px;border:0;
 .est li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
 details summary{cursor:pointer;font-weight:800;font-size:18px;min-height:44px;display:flex;align-items:center}
 </style>
+<style>
+.who2{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px}
+.who2 button{flex:none;min-height:44px;border-radius:22px;padding:0 16px;background:var(--sea);color:var(--ink);font-weight:800;font-size:15px}
+.who2 button[aria-pressed=true]{background:var(--ink);color:var(--land)}
+.prog{display:grid;gap:8px;margin-bottom:18px}
+.prog .p{display:grid;grid-template-columns:90px minmax(0,1fr) 48px;gap:10px;align-items:center;font-size:15px}
+.prog .bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden}.prog .bar i{display:block;height:100%;background:var(--mag);border-radius:6px}
+.prog .v{text-align:end;font-weight:800}
+.tg h3{font-size:17px;margin:18px 0 6px}
+.ti{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;min-height:48px;border-bottom:1px solid var(--line)}
+.ti input{width:24px;height:24px;accent-color:var(--mag);margin:0 auto}
+.ti.done span{color:var(--soft);text-decoration:line-through}
+.ti .x{background:none;color:var(--soft);padding:0 10px;font-weight:600;min-height:44px}
+.addt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:14px}
+</style>
+<section id="viec" class="panel"><div class="wrap">
+  <h2>Việc cần làm</h2>
+  <div class="prog" id="t-prog"></div>
+  <div class="who2" id="t-who" role="group" aria-label="Chọn danh sách"></div>
+  <div class="tg" id="t-list"><p class="small">Đang tải…</p></div>
+  <form class="addt" id="t-add" autocomplete="off"><input type="text" id="t-new" maxlength="80" placeholder="Thêm việc cho danh sách này" aria-label="Việc mới"><button class="go" type="submit">Thêm</button></form>
+  <p class="small" id="t-msg" role="status"></p>
+</div></section>
+
 <section id="chi-phi" class="panel"><div class="wrap">
   <h2>Chi phí chung</h2>
   <div class="sum">
@@ -291,7 +316,8 @@ try{
  const {getFirestore,collection,addDoc,deleteDoc,doc,onSnapshot}=await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js");
  const fs=getFirestore(initializeApp(FIREBASE_CONFIG)),col=collection(fs,"expenses");
  const {setDoc}=await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js"),tcol=collection(fs,"tickets");
- ready({tset:(id,d)=>setDoc(doc(fs,"tickets",id),d),tdel:id=>deleteDoc(doc(fs,"tickets",id)),twatch:(ok,bad)=>onSnapshot(tcol,q=>ok(q.docs.map(d=>({id:d.id,...d.data()}))),bad),add:d=>addDoc(col,d),del:id=>deleteDoc(doc(fs,"expenses",id)),watch:(ok,bad)=>onSnapshot(col,q=>ok(q.docs.map(d=>({id:d.id,...d.data()}))),bad)});
+ const lcol=collection(fs,"todos");
+ ready({lset:(id,d)=>setDoc(doc(fs,"todos",id),d),lwatch:(ok,bad)=>onSnapshot(lcol,q=>ok(q.docs.map(d=>({id:d.id,...d.data()}))),bad),tset:(id,d)=>setDoc(doc(fs,"tickets",id),d),tdel:id=>deleteDoc(doc(fs,"tickets",id)),twatch:(ok,bad)=>onSnapshot(tcol,q=>ok(q.docs.map(d=>({id:d.id,...d.data()}))),bad),add:d=>addDoc(col,d),del:id=>deleteDoc(doc(fs,"expenses",id)),watch:(ok,bad)=>onSnapshot(col,q=>ok(q.docs.map(d=>({id:d.id,...d.data()}))),bad)});
 }catch(e){ready(null)}
 </script>
 <script>
@@ -411,7 +437,33 @@ $("tix-list").addEventListener("change",async e=>{const f=e.target.files?.[0];if
 (async()=>{for(let k=0;k<50&&!window.FS;k++)await new Promise(r=>setTimeout(r,100));tdb=await window.FS;if(!tdb)return;
  tdb.twatch(list=>{T={};for(const t of list)T[t.id]=t;counts();draw()},()=>{})})();
 }
-const TABS=["lich-trinh","ban-do","nha-o","chi-phi","luu-y"];
+{
+const L=[["g","Cả nhóm"],["p0","Tân"],["p1","Thảo chị"],["p2","Thảo em"],["p3","Trí"]];
+const PACK=[["Đồ mang theo",[["ao","Áo khoác và quần trượt chống nước"],["gang","Găng tay chống nước"],["kinh","Kính trượt hoặc kính râm"],["mu","Mũ len, khăn ống cổ"],["nhiet","Áo giữ nhiệt, tất dài"],["kem","Kem chống nắng, son dưỡng"],["giay","CCCD/passport hoặc titre de séjour"],["sac","Sạc và pin dự phòng"],["thuoc","Thuốc cá nhân, băng cá nhân"]]],
+ ["Chuẩn bị",[["vetau","Có vé tàu khứ hồi trong app SNCF"],["vexe","Có vé xe Transaltitude 2 chiều"],["upve","Thêm ảnh vé lên trang (tab Lịch)"],["size","Gửi size giày và chiều cao để thuê đồ"]]]];
+const OWN={g:[["Việc chung",[["carre","Mua đồ ăn ở Carrefour chiều 24/12"],["thue","Đặt thuê đồ trượt cho cả nhóm (ngày 25 và 26)"],["lop","Hỏi lớp học trượt cho người mới sáng 25/12"],["forfait","Mua 4 forfait thứ bảy 26/12"],["guido","Tìm chỗ gửi hành lý ngày 26 và 27"],["villard","Chốt giờ xe Grenoble ⇄ Villard ngày 27"]]]],
+ p0:[["Việc của Tân",[["khach","Sửa phòng Grenoble thành 2 khách (trước 17:00 21/12)"],["chia","Hỏi chủ nhà Alpe d'Huez cách lấy chìa khoá"],["moi","Mời mọi người vào đặt phòng Airbnb"],["gui","Hỏi chủ nhà Grenoble cho gửi hành lý sáng 27"]]],...PACK],
+ p1:PACK,p2:[["Việc riêng",[["phong","Kiểm tra đặt phòng Grenoble của Thảo em và Trí"]]],...PACK],p3:[["Việc riêng",[["phong","Kiểm tra đặt phòng Grenoble của Thảo em và Trí"]]],...PACK]};
+let D={},sel="g",tdb=null;
+const items=k=>[...OWN[k],...((D[k]?.custom||[]).length?[["Thêm",D[k].custom.map(c=>[c.id,c.text,1])]]:[])];
+const all=k=>items(k).flatMap(g=>g[1]);
+function draw(){
+ $("t-prog").innerHTML=L.map(([k,n])=>{const a=all(k),d=a.filter(i=>(D[k]?.done||[]).includes(i[0])).length;return `<div class="p"><b>${n}</b><div class="bar"><i style="width:${a.length?d/a.length*100:0}%"></i></div><span class="v">${d}/${a.length}</span></div>`}).join("");
+ $("t-who").innerHTML=L.map(([k,n])=>`<button type="button" data-k="${k}" aria-pressed="${k===sel}">${n}</button>`).join("");
+ const done=D[sel]?.done||[];
+ $("t-list").innerHTML=items(sel).map(([h,arr])=>`<h3>${esc(h)}</h3>`+arr.map(([id,t,c])=>`<label class="ti${done.includes(id)?" done":""}"><input type="checkbox" data-id="${esc(id)}"${done.includes(id)?" checked":""}><span>${esc(t)}</span>${c?`<button type="button" class="x" data-rm="${esc(id)}" aria-label="Xoá việc ${esc(t)}">✕</button>`:"<i></i>"}</label>`).join("")).join("");
+}
+draw();
+async function save(k,patch){const cur=D[k]||{done:[],custom:[]},n={done:cur.done||[],custom:cur.custom||[],...patch,at:Date.now()};D[k]=n;draw();
+ if(!tdb){$("t-msg").textContent="Chưa kết nối.";return}try{await tdb.lset(k,n);$("t-msg").textContent=""}catch(e){$("t-msg").textContent="Không lưu được, thử lại."}}
+$("t-who").addEventListener("click",e=>{const b=e.target.closest("button[data-k]");if(b){sel=b.dataset.k;draw()}});
+$("t-list").addEventListener("change",e=>{const id=e.target.dataset.id;if(!id)return;const d=D[sel]?.done||[];save(sel,{done:e.target.checked?[...new Set([...d,id])]:d.filter(x=>x!==id)})});
+$("t-list").addEventListener("click",e=>{const b=e.target.closest("[data-rm]");if(!b)return;e.preventDefault();const id=b.dataset.rm,cur=D[sel]||{};save(sel,{custom:(cur.custom||[]).filter(c=>c.id!==id),done:(cur.done||[]).filter(x=>x!==id)})});
+$("t-add").addEventListener("submit",e=>{e.preventDefault();const t=$("t-new").value.trim();if(!t)return;const cur=D[sel]||{};if((cur.custom||[]).length>=40){$("t-msg").textContent="Danh sách đã đủ 40 việc thêm.";return}save(sel,{custom:[...(cur.custom||[]),{id:"c"+Date.now().toString(36),text:t}]});$("t-new").value=""});
+(async()=>{for(let k=0;k<50&&!window.FS;k++)await new Promise(r=>setTimeout(r,100));tdb=await window.FS;if(!tdb){$("t-msg").textContent="Chưa kết nối nơi lưu.";return}
+ tdb.lwatch(list=>{D={};for(const d of list)D[d.id]=d;draw()},()=>{$("t-msg").textContent="Lỗi tải dữ liệu."})})();
+}
+const TABS=["lich-trinh","ban-do","nha-o","viec","chi-phi","luu-y"];
 function show(){const h=location.hash.slice(1),cur=TABS.includes(h)?h:TABS[0];
  TABS.forEach(id=>{$(id).hidden=id!==cur});
  document.querySelectorAll(".tabs a").forEach(a=>a.setAttribute("aria-selected",a.getAttribute("href")==="#"+cur))}
