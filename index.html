@@ -230,7 +230,7 @@ details summary{cursor:pointer;font-weight:800;font-size:18px;min-height:44px;di
   <ul class="ex" id="ex"><li><span class="m">Đang tải…</span></li></ul>
   <details style="margin-top:28px"><summary>Dự trù trước chuyến đi</summary>
     <ul class="pay est" id="est"></ul>
-    <p class="small">Tàu, xe Transaltitude, nhà Alpe d'Huez, phòng Grenoble của Tân và Thảo chị và forfait (4 × 42,5 €) là giá thật, các khoản khác ước tính. Phòng của Thảo em và Trí tự đặt, không tính ở đây.</p>
+    <p class="small">Tàu, xe Transaltitude, thuê đồ trượt, nhà Alpe d'Huez, phòng Grenoble của Tân và Thảo chị và forfait (4 × 42,5 €) là giá thật, các khoản khác ước tính. Phòng của Thảo em và Trí tự đặt, không tính ở đây.</p>
   </details>
 </div></section>
 
@@ -301,6 +301,8 @@ footer{padding:24px 0 40px;color:var(--soft);font-size:13px}
   <h2>Cần lưu ý</h2>
   <ul>
     <li><b>Thứ bảy 26/12:</b> trượt xong đi xe Transaltitude <b>17:10</b> ở bến Avenue de l'Étendard (có mặt 16:55) xuống Grenoble (đến 19:30), ngủ ở Grenoble (32 rue Émile Gueymard, gần ga). Lấy vali ở tủ trước 16:30.</li>
+    <li><b>Đồ thuê (25 và 26/12):</b> 4 bộ ván, giày và mũ bảo hiểm ở Sport 2000 Jeannot Sports, 7 rue de Fontbelle, <a href="tel:+33476806241">04 76 80 62 41</a>. <a href="https://www.google.com/maps/search/?api=1&amp;query=Sport+2000+Jeannot+Sports+Alpe+d%27Huez" target="_blank" rel="noopener">Chỉ đường</a></li>
+    <li><b>Giấy tờ gốc (PDF):</b> vé xe, đơn thuê đồ, bảo hiểm nằm trong <a href="https://drive.google.com/drive/folders/1dE8KvdaXrDcoYzUBjdP6Wm_hSCE1Td70" target="_blank" rel="noopener">thư mục Google Drive</a>, chỉ ai được Tân chia sẻ mới mở được.</li>
     <li><b>Gửi vali thứ bảy:</b> đã đặt tủ số 33 ở consigne Place Paganon, cạnh Office de Tourisme. Tủ mở từ 8:00. Mã mở tủ ở tab Việc, mục Cả nhóm.</li>
     <li><b>Télécentre miễn phí,</b> không cần forfait: đi từ Office de Tourisme lên khu tập Grandes Rousses.</li>
     <li><b>Chủ nhật 27/12:</b> từ bến xe Grenoble đi Villard-de-Lans bằng xe Cars Région T64 hoặc T65 (~1 giờ), về lại Grenoble trước tàu 20:47. Gửi hành lý ở Grenoble trước khi đi.</li>
@@ -329,10 +331,12 @@ const STEPS=[
  [0,"10:14","Tàu Paris → Grenoble","TGV inOui, đến 13:14",0,"tau-di"],
  [0,"14:30","Xe lên Alpe d'Huez","Transaltitude, đến bến Avenue de l'Étendard 16:05",0,"xe-len"],
  [0,"16:30","Nhận nhà","L'Atrium, sau Carrefour Montagne Alpe d'Huez"],
+ [1,"8:30","Lấy đồ thuê","Sport 2000 Jeannot Sports, 7 rue de Fontbelle"],
  [1,"Cả ngày","Tập ở khu miễn phí","Jeux, Rif Nel–Clarines, không cần vé"],
  [2,"10:00","Trả nhà Huez","Trả trước 10:00"],
  [2,"10:15","Gửi vali ở Paganon","Tủ số 33, Place Paganon. Mã mở tủ ở tab Việc, mục Cả nhóm"],
  [2,"Cả ngày","Trượt có forfait","Vé thứ bảy 42,5 €/người"],
+ [2,"15:45","Trả đồ thuê","Sport 2000 Jeannot Sports"],
  [2,"16:15","Lấy vali ở Paganon","Rồi ra bến xe, có mặt 16:55"],
  [2,"17:10","Xe xuống Grenoble","Transaltitude, bến Avenue de l'Étendard, có mặt 16:55, đến 19:30",0,"xe-xuong"],
  [2,"19:45","Nhận phòng Grenoble","32 rue Émile Gueymard, gần ga"],
@@ -341,7 +345,7 @@ const STEPS=[
  [3,"Chiều","Về Grenoble","Xe T64/T65, về trước 19:30"],
  [3,"20:47","Tàu Grenoble → Paris","Đến Gare de Lyon 23:46",0,"tau-ve"]];
 const DAYS=["Thứ năm 24/12","Thứ sáu 25/12","Thứ bảy 26/12","Chủ nhật 27/12"];
-const COSTS=[["Tàu khứ hồi",500],["Xe Transaltitude khứ hồi",168],["Nhà Huez 2 đêm",337.6],["Nhà Grenoble (phòng Tân, Thảo chị)",69.87],["Forfait thứ bảy",170],["Thuê đồ trượt",280],["Ăn uống",360]];
+const COSTS=[["Tàu khứ hồi",500],["Xe Transaltitude khứ hồi",168],["Nhà Huez 2 đêm",337.6],["Nhà Grenoble (phòng Tân, Thảo chị)",69.87],["Forfait thứ bảy",170],["Thuê đồ trượt",231.63],["Ăn uống",360]];
 const PEOPLE=["Tân","Thảo chị","Thảo em","Trí"];
 const eur=n=>(Math.round(n*100)/100).toLocaleString("fr-FR",{maximumFractionDigits:2})+" €",$=id=>document.getElementById(id);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -446,7 +450,7 @@ $("tix-list").addEventListener("change",async e=>{const f=e.target.files?.[0];if
 const L=[["g","Cả nhóm"],["p0","Tân"],["p1","Thảo chị"],["p2","Thảo em"],["p3","Trí"]];
 const PACK=[["Đồ mang theo",[["ao","Áo khoác và quần trượt chống nước"],["gang","Găng tay chống nước"],["kinh","Kính trượt hoặc kính râm"],["mu","Mũ len, khăn ống cổ"],["nhiet","Áo giữ nhiệt, tất dài"],["kem","Kem chống nắng, son dưỡng"],["giay","CCCD/passport hoặc titre de séjour"],["sac","Sạc và pin dự phòng"],["thuoc","Thuốc cá nhân, băng cá nhân"]]],
  ["Chuẩn bị",[["vetau","Có vé tàu khứ hồi trong app SNCF"],["vexe","Có vé xe Transaltitude 2 chiều"],["upve","Thêm ảnh vé lên trang (tab Lịch)"],["size","Gửi size giày và chiều cao để thuê đồ"]]]];
-const OWN={g:[["Việc chung",[["carre","Mua đồ ăn ở Carrefour chiều 24/12"],["thue","Đặt thuê đồ trượt cho cả nhóm (ngày 25 và 26)"],["lop","Hỏi lớp học trượt cho người mới sáng 25/12"],["forfait","Mua forfait thứ bảy online trước 24:00 thứ năm 24/12 (sau đó 68 €)"],["guido","Tìm chỗ gửi hành lý ở Grenoble ngày 27"],["villard","Chốt giờ xe Grenoble ⇄ Villard ngày 27"]]]],
+const OWN={g:[["Việc chung",[["carre","Mua đồ ăn ở Carrefour chiều 24/12"],["thue","Lấy đồ trượt ở Sport 2000 Jeannot Sports sáng 25/12"],["lop","Hỏi lớp học trượt cho người mới sáng 25/12"],["forfait","Mua forfait thứ bảy online trước 24:00 thứ năm 24/12 (sau đó 68 €)"],["guido","Tìm chỗ gửi hành lý ở Grenoble ngày 27"],["villard","Chốt giờ xe Grenoble ⇄ Villard ngày 27"]]]],
  p0:[["Việc của Tân",[["khach","Sửa phòng Grenoble thành 2 khách (trước 17:00 21/12)"],["chia","Hỏi chủ nhà Alpe d'Huez cách lấy chìa khoá"],["moi","Mời mọi người vào đặt phòng Airbnb"],["gui","Hỏi chủ nhà Grenoble cho gửi hành lý sáng 27"]]],...PACK],
  p1:PACK,p2:[["Việc riêng",[["phong","Kiểm tra đặt phòng Grenoble của Thảo em và Trí"]]],...PACK],p3:[["Việc riêng",[["phong","Kiểm tra đặt phòng Grenoble của Thảo em và Trí"]]],...PACK]};
 let D={},sel="g",tdb=null;
