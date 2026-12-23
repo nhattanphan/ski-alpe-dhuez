@@ -132,7 +132,8 @@ html{touch-action:pan-x pan-y}
 .step time{font-weight:800;color:var(--brown)}
 .step b{display:block;font-weight:600}.step span{font-size:14px;color:var(--soft)}
 .step.todo time{color:var(--mag)}
-.tixbtn{margin-top:8px;min-height:36px;padding:0 14px;border-radius:18px;background:var(--sea);color:var(--ink);font-size:14px;font-weight:800}
+.tixbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;min-height:52px;padding:0 16px;border-radius:14px;background:var(--ink);color:var(--land);font-size:22px;font-weight:800}
+.step .tixbtn span{font-size:18px;color:inherit;opacity:.8}
 #tix{position:fixed;inset:0;z-index:15;background:#0b1419b3;display:flex;align-items:flex-end;justify-content:center}
 #tix[hidden]{display:none}
 #tix .sheet{background:var(--land);width:min(560px,100%);max-height:85vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 18px calc(24px + env(safe-area-inset-bottom))}
@@ -342,7 +343,7 @@ const eur=n=>(Math.round(n*100)/100).toLocaleString("fr-FR",{maximumFractionDigi
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const estT=COSTS.reduce((s,c)=>s+c[1],0);
 $("est").innerHTML=COSTS.map(c=>`<li><span>${c[0]}</span><b>${eur(c[1])}</b></li>`).join("")+`<li><b>Tổng dự trù</b><b>${eur(estT)} · ${eur(estT/4)}/người</b></li>`;
-$("days-list").innerHTML=DAYS.map((d,i)=>`<div class="day"><h3>${d}</h3>${STEPS.filter(s=>s[0]===i).map(s=>`<div class="step${s[4]?" todo":""}"><time>${s[1]}</time><div><b>${s[2]}</b><span>${s[3]}</span>${s[5]?`<button type="button" class="tixbtn" data-k="${s[5]}">Vé · <span data-n="${s[5]}">0/4</span></button>`:""}</div></div>`).join("")}</div>`).join("");
+$("days-list").innerHTML=DAYS.map((d,i)=>`<div class="day"><h3>${d}</h3>${STEPS.filter(s=>s[0]===i).map(s=>`<div class="step${s[4]?" todo":""}"><time>${s[1]}</time><div><b>${s[2]}</b><span>${s[3]}</span>${s[5]?`<button type="button" class="tixbtn" data-k="${s[5]}">Vé <span data-n="${s[5]}">0/4</span></button>`:""}</div></div>`).join("")}</div>`).join("");
 $("f-payer").innerHTML=PEOPLE.map(p=>`<option>${p}</option>`).join("");
 $("f-split").innerHTML=PEOPLE.map((p,i)=>`<label><input type="checkbox" id="f-s${i}" value="${p}" checked>${p}</label>`).join("");
 let rows=[],db=null,armed=null;
