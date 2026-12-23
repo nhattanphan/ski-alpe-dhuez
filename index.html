@@ -300,7 +300,9 @@ footer{padding:24px 0 40px;color:var(--soft);font-size:13px}
 <section id="luu-y" class="panel notes"><div class="wrap">
   <h2>Cần lưu ý</h2>
   <ul>
-    <li><b>Thứ bảy 26/12:</b> trượt xong đi xe Transaltitude <b>17:10</b> ở bến Avenue de l'Étendard (có mặt 16:55) xuống Grenoble (đến 19:30), ngủ ở Grenoble (32 rue Émile Gueymard, gần ga). Mang theo hành lý khi trả nhà sáng thứ bảy, nhớ hỏi chỗ gửi đồ ở khu trượt.</li>
+    <li><b>Thứ bảy 26/12:</b> trượt xong đi xe Transaltitude <b>17:10</b> ở bến Avenue de l'Étendard (có mặt 16:55) xuống Grenoble (đến 19:30), ngủ ở Grenoble (32 rue Émile Gueymard, gần ga). Lấy vali ở tủ trước 16:30.</li>
+    <li><b>Gửi vali thứ bảy:</b> đã đặt tủ số 33 ở consigne Place Paganon, cạnh Office de Tourisme. Tủ mở từ 8:00. Mã mở tủ Tân giữ, không ghi ở đây vì trang công khai.</li>
+    <li><b>Télécentre miễn phí,</b> không cần forfait: đi từ Office de Tourisme lên khu tập Grandes Rousses.</li>
     <li><b>Chủ nhật 27/12:</b> từ bến xe Grenoble đi Villard-de-Lans bằng xe Cars Région T64 hoặc T65 (~1 giờ), về lại Grenoble trước tàu 20:47. Gửi hành lý ở Grenoble trước khi đi.</li>
     <li>Xe Transaltitude: vé của cả 4 người có trong tab Lịch, bấm nút Vé. Có mặt trước giờ xe chạy 15 phút. Mỗi người được 1 vali (tối đa 20 kg) và 1 túi xách tay.</li>
   </ul>
@@ -328,8 +330,10 @@ const STEPS=[
  [0,"14:30","Xe lên Alpe d'Huez","Transaltitude, đến bến Avenue de l'Étendard 16:05",0,"xe-len"],
  [0,"16:30","Nhận nhà","L'Atrium, sau Carrefour Montagne Alpe d'Huez"],
  [1,"Cả ngày","Tập ở khu miễn phí","Jeux, Rif Nel–Clarines, không cần vé"],
- [2,"10:00","Trả nhà Huez","Trả trước 10:00, gửi đồ rồi đi trượt"],
+ [2,"10:00","Trả nhà Huez","Trả trước 10:00"],
+ [2,"10:15","Gửi vali ở Paganon","Tủ số 33, Place Paganon. Hỏi Tân mã mở tủ"],
  [2,"Cả ngày","Trượt có forfait","Vé thứ bảy 42,5 €/người"],
+ [2,"16:15","Lấy vali ở Paganon","Rồi ra bến xe, có mặt 16:55"],
  [2,"17:10","Xe xuống Grenoble","Transaltitude, bến Avenue de l'Étendard, có mặt 16:55, đến 19:30",0,"xe-xuong"],
  [2,"19:45","Nhận phòng Grenoble","32 rue Émile Gueymard, gần ga"],
  [3,"10:00","Trả phòng Grenoble","Gửi hành lý rồi đi"],
@@ -442,7 +446,7 @@ $("tix-list").addEventListener("change",async e=>{const f=e.target.files?.[0];if
 const L=[["g","Cả nhóm"],["p0","Tân"],["p1","Thảo chị"],["p2","Thảo em"],["p3","Trí"]];
 const PACK=[["Đồ mang theo",[["ao","Áo khoác và quần trượt chống nước"],["gang","Găng tay chống nước"],["kinh","Kính trượt hoặc kính râm"],["mu","Mũ len, khăn ống cổ"],["nhiet","Áo giữ nhiệt, tất dài"],["kem","Kem chống nắng, son dưỡng"],["giay","CCCD/passport hoặc titre de séjour"],["sac","Sạc và pin dự phòng"],["thuoc","Thuốc cá nhân, băng cá nhân"]]],
  ["Chuẩn bị",[["vetau","Có vé tàu khứ hồi trong app SNCF"],["vexe","Có vé xe Transaltitude 2 chiều"],["upve","Thêm ảnh vé lên trang (tab Lịch)"],["size","Gửi size giày và chiều cao để thuê đồ"]]]];
-const OWN={g:[["Việc chung",[["carre","Mua đồ ăn ở Carrefour chiều 24/12"],["thue","Đặt thuê đồ trượt cho cả nhóm (ngày 25 và 26)"],["lop","Hỏi lớp học trượt cho người mới sáng 25/12"],["forfait","Mua 4 forfait thứ bảy 26/12"],["guido","Tìm chỗ gửi hành lý ngày 26 và 27"],["villard","Chốt giờ xe Grenoble ⇄ Villard ngày 27"]]]],
+const OWN={g:[["Việc chung",[["carre","Mua đồ ăn ở Carrefour chiều 24/12"],["thue","Đặt thuê đồ trượt cho cả nhóm (ngày 25 và 26)"],["lop","Hỏi lớp học trượt cho người mới sáng 25/12"],["forfait","Mua forfait thứ bảy online trước 24:00 thứ năm 24/12 (sau đó 68 €)"],["guido","Tìm chỗ gửi hành lý ở Grenoble ngày 27"],["villard","Chốt giờ xe Grenoble ⇄ Villard ngày 27"]]]],
  p0:[["Việc của Tân",[["khach","Sửa phòng Grenoble thành 2 khách (trước 17:00 21/12)"],["chia","Hỏi chủ nhà Alpe d'Huez cách lấy chìa khoá"],["moi","Mời mọi người vào đặt phòng Airbnb"],["gui","Hỏi chủ nhà Grenoble cho gửi hành lý sáng 27"]]],...PACK],
  p1:PACK,p2:[["Việc riêng",[["phong","Kiểm tra đặt phòng Grenoble của Thảo em và Trí"]]],...PACK],p3:[["Việc riêng",[["phong","Kiểm tra đặt phòng Grenoble của Thảo em và Trí"]]],...PACK]};
 let D={},sel="g",tdb=null;
