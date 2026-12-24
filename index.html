@@ -168,6 +168,13 @@ form{display:grid;gap:12px;background:light-dark(#fff,#0f2029);border:1px solid 
 form .two{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px}
 label.f{display:grid;gap:4px;font-size:14px;font-weight:600}
 input[type=text],input[type=number],select{font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--land);color:var(--ink);min-height:44px;width:100%}
+.mode{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--sea);border-radius:14px;padding:4px;margin-bottom:10px}
+.mode button{background:none;color:var(--ink);font-size:15px;padding:0 8px;border-radius:11px}
+.mode button[aria-pressed=true]{background:var(--ink);color:var(--land)}
+.own{display:grid;gap:8px}.own[hidden],.who[hidden]{display:none}
+.own label{display:grid;grid-template-columns:minmax(0,1fr) 130px;gap:10px;align-items:center;font-weight:600}
+.own input{text-align:end}.own p{margin:0;font-size:14px;font-weight:600;color:var(--soft)}
+.own p.bad{color:var(--mag)}
 .who{display:flex;flex-wrap:wrap;gap:8px}
 .who label{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:22px;font-size:15px}
 .who input{width:18px;height:18px;accent-color:var(--mag)}
@@ -219,10 +226,12 @@ details summary{cursor:pointer;font-weight:800;font-size:18px;min-height:44px;di
   <form id="add" autocomplete="off">
     <div class="two">
       <label class="f">Chi cho gì<input type="text" id="f-title" placeholder="Ví dụ: vé trượt" maxlength="60" required></label>
-      <label class="f">Số tiền (€)<input type="number" id="f-amt" inputmode="decimal" step="0.01" min="0.01" required></label>
+      <label class="f">Số tiền (€)<input type="number" id="f-amt" inputmode="decimal" step="0.01" min="0.01"></label>
     </div>
     <label class="f">Ai trả<select id="f-payer"></select></label>
-    <div class="f"><span style="font-size:14px;font-weight:600">Chia cho</span><div class="who" id="f-split"></div></div>
+    <div class="f"><div class="mode" role="group" aria-label="Cách chia"><button type="button" id="m-eq" aria-pressed="true">Chia đều</button><button type="button" id="m-own" aria-pressed="false">Mỗi người một số</button></div>
+      <div class="who" id="f-split"></div>
+      <div class="own" id="f-own" hidden></div></div>
     <button class="go" type="submit" id="f-go">Thêm</button>
     <p id="msg" role="status"></p>
   </form>
@@ -361,18 +370,22 @@ $("days-list").innerHTML=DAYS.map((d,i)=>`<div class="day"><h3>${d}</h3>${STEPS.
 $("f-payer").innerHTML=PEOPLE.map(p=>`<option>${p}</option>`).join("");
 $("f-split").innerHTML=PEOPLE.map((p,i)=>`<label><input type="checkbox" id="f-s${i}" value="${p}" checked>${p}</label>`).join("");
 let rows=[],db=null,armed=null;
+// split: danh sách tên (chia đều) hoặc danh sách {p,a} (mỗi người một số)
+const own=r=>(r.split||[]).some(x=>x&&typeof x==="object");
+const shares=r=>own(r)?r.split.filter(x=>x&&PEOPLE.includes(x.p)&&typeof x.a==="number").map(x=>[x.p,x.a]):(l=>l.map(p=>[p,r.amount/l.length]))((r.split||[]).filter(p=>PEOPLE.includes(p)));
+const how=r=>own(r)?shares(r).map(([p,a])=>esc(p)+" "+eur(a)).join(", "):"chia "+((r.split||[]).length===PEOPLE.length?"cả 4":esc((r.split||[]).join(", ")));
 function render(){
  const list=rows.filter(r=>typeof r.amount==="number"&&r.amount>0).sort((a,b)=>(b.at||0)-(a.at||0));
  const spent=list.reduce((s,r)=>s+r.amount,0);
  $("spent").textContent=eur(spent);$("per").textContent=eur(spent/PEOPLE.length);
  const bal=Object.fromEntries(PEOPLE.map(p=>[p,0]));
- for(const r of list){const sp=(r.split||[]).filter(p=>p in bal);if(!sp.length||!(r.payer in bal))continue;bal[r.payer]+=r.amount;for(const p of sp)bal[p]-=r.amount/sp.length}
+ for(const r of list){const sp=shares(r);if(!sp.length||!(r.payer in bal))continue;bal[r.payer]+=r.amount;for(const [p,a] of sp)bal[p]-=a}
  const mx=Math.max(1,...PEOPLE.map(p=>Math.abs(bal[p])));
  $("bal").innerHTML=PEOPLE.map(p=>{const v=bal[p],w=Math.abs(v)/mx*50;return `<div class="p"><b>${p}</b><div class="bar"><i style="left:${v<0?50-w:50}%;width:${w}%;background:${v<0?"var(--mag)":"light-dark(#1d7a3e,#6fd394)"}"></i></div><span class="v ${v>0.005?"pos":v<-0.005?"neg":""}">${v>0.005?"+":""}${eur(v)}</span></div>`}).join("");
  const cr=PEOPLE.map(p=>[p,bal[p]]).filter(x=>x[1]>0.005).sort((a,b)=>b[1]-a[1]),de=PEOPLE.map(p=>[p,-bal[p]]).filter(x=>x[1]>0.005).sort((a,b)=>b[1]-a[1]),pays=[];
  while(cr.length&&de.length){const m=Math.min(cr[0][1],de[0][1]);pays.push(`<li><b>${de[0][0]}</b> trả <b>${cr[0][0]}</b> ${eur(m)}</li>`);cr[0][1]-=m;de[0][1]-=m;if(cr[0][1]<0.005)cr.shift();if(de[0][1]<0.005)de.shift()}
  $("pay").innerHTML=pays.join("")||`<li class="small">Chưa ai nợ ai.</li>`;
- $("ex").innerHTML=list.length?list.map(r=>`<li><div><div class="t">${esc(r.title)}</div><div class="m">${esc(r.payer)} trả · chia ${(r.split||[]).length===PEOPLE.length?"cả 4":esc((r.split||[]).join(", "))}</div></div><span class="a">${eur(r.amount)}</span><button type="button" class="del${armed===r.id?" sure":""}" data-id="${esc(r.id)}" aria-label="Xoá ${esc(r.title)}">${armed===r.id?"Xoá?":"✕"}</button></li>`).join(""):`<li><span class="m">Chưa có khoản nào. Thêm khoản đầu tiên ở trên.</span></li>`;
+ $("ex").innerHTML=list.length?list.map(r=>`<li><div><div class="t">${esc(r.title)}</div><div class="m">${esc(r.payer)} trả · ${how(r)}</div></div><span class="a">${eur(r.amount)}</span><button type="button" class="del${armed===r.id?" sure":""}" data-id="${esc(r.id)}" aria-label="Xoá ${esc(r.title)}">${armed===r.id?"Xoá?":"✕"}</button></li>`).join(""):`<li><span class="m">Chưa có khoản nào. Thêm khoản đầu tiên ở trên.</span></li>`;
 }
 render();
 (async()=>{
@@ -382,13 +395,23 @@ render();
  if(!db){clearTimeout(t);$("ex").innerHTML=`<li><span class="m">Chưa kết nối nơi lưu chi phí.</span></li>`;$("f-go").disabled=true;return}
  db.watch(list=>{clearTimeout(t);rows=list;render()},()=>{clearTimeout(t);$("ex").innerHTML=`<li><span class="m">Lỗi tải dữ liệu.</span></li>`});
 })();
+let ownMode=false;
+const num=v=>{const n=Math.round(parseFloat(String(v).replace(/\s/g,"").replace(",","."))*100)/100;return n>0?n:0};
+const total=()=>num($("f-amt").value),parts=()=>PEOPLE.map((p,i)=>({p,a:num($("f-o"+i).value)})).filter(x=>x.a>0),sumOf=l=>Math.round(l.reduce((s,x)=>s+x.a,0)*100)/100;
+$("f-own").innerHTML=PEOPLE.map((p,i)=>`<label for="f-o${i}">${p}<input type="text" id="f-o${i}" inputmode="decimal" placeholder="0" maxlength="9"></label>`).join("")+`<p id="f-left"></p>`;
+function left(){const t=total(),s=sumOf(parts()),d=Math.round((t-s)*100)/100,e=$("f-left");
+ e.className=t&&d?"bad":"";e.textContent=!t?(s?"Tổng: "+eur(s):"Nhập số của từng người, để trống nếu không tham gia."):d>0?"Còn thiếu "+eur(d):d<0?"Thừa "+eur(-d):"Đã khớp "+eur(t)}
+function setMode(o){ownMode=o;$("m-eq").setAttribute("aria-pressed",!o);$("m-own").setAttribute("aria-pressed",o);$("f-split").hidden=o;$("f-own").hidden=!o;$("msg").textContent="";left()}
+$("m-eq").onclick=()=>setMode(false);$("m-own").onclick=()=>setMode(true);
+$("add").addEventListener("input",left);left();
 $("add").addEventListener("submit",async e=>{e.preventDefault();
- const title=$("f-title").value.trim(),amount=Math.round(parseFloat($("f-amt").value.replace(",","."))*100)/100,payer=$("f-payer").value,split=PEOPLE.filter((p,i)=>$("f-s"+i).checked);
+ const title=$("f-title").value.trim(),payer=$("f-payer").value,split=ownMode?parts():PEOPLE.filter((p,i)=>$("f-s"+i).checked),amount=total()||(ownMode?sumOf(split):0);
+ if(ownMode&&split.length&&amount!==sumOf(split)){$("msg").textContent="Tổng các phần ("+eur(sumOf(split))+") chưa bằng số tiền "+eur(amount)+".";return}
  if(!title||!(amount>0)){$("msg").textContent="Điền tên và số tiền.";return}
  if(!split.length){$("msg").textContent="Chọn ít nhất 1 người để chia.";return}
  if(!db){$("msg").textContent="Chưa kết nối.";return}
  $("f-go").disabled=true;$("msg").textContent="";
- try{await db.add({title,amount,payer,split,at:Date.now()});$("f-title").value="";$("f-amt").value="";PEOPLE.forEach((p,i)=>$("f-s"+i).checked=true)}
+ try{await db.add({title,amount,payer,split,at:Date.now()});$("f-title").value="";$("f-amt").value="";PEOPLE.forEach((p,i)=>{$("f-s"+i).checked=true;$("f-o"+i).value=""});setMode(false)}
  catch(err){$("msg").textContent="Không lưu được, thử lại."}
  $("f-go").disabled=false});
 $("ex").addEventListener("click",async e=>{const b=e.target.closest(".del");if(!b)return;const id=b.dataset.id;
