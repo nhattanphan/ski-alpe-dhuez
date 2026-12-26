@@ -51,7 +51,7 @@ html{touch-action:pan-x pan-y}
 .pic{margin:0 0 20px}.zoomable{display:block;cursor:zoom-in}
 #zoom{position:fixed;inset:0;z-index:20;background:#0b1419f2;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none}
 #zoom[hidden]{display:none}
-#zoom img{max-width:100%;max-height:100%;transform-origin:0 0;user-select:none;-webkit-user-drag:none;will-change:transform}
+#zoom img{max-width:none;max-height:none;transform-origin:0 0;user-select:none;-webkit-user-drag:none}
 #zoom .zb{position:absolute;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:8px;background:#13242ee6;padding:6px;border-radius:24px}
 #zoom button{min-width:48px;min-height:48px;border-radius:20px;background:#ffffff1f;color:#fff;font-size:22px;padding:0 14px}
 #zoom .x{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px}.pic img{width:100%;height:auto;display:block;border-radius:14px}.pic figcaption{font-size:14px;color:var(--soft);margin-top:8px}
@@ -119,8 +119,9 @@ html{touch-action:pan-x pan-y}
     <li><i style="background:var(--brown)"></i><b>25/12</b> cả nhóm tập ở các khu miễn phí, gồm cả dải Rif Nel–Clarines ngay sau trạm 1870</li>
     <li><i style="background:var(--mag)"></i><b>26/12</b> forfait thứ bảy 42,5 €/người</li>
   </ul>
-  <figure class="pic"><a href="plan-pistes.jpg" class="zoomable" aria-label="Phóng to bản đồ toàn khu"><img src="plan-pistes.jpg" width="3390" height="2339" loading="lazy" alt="Bản đồ pistes toàn bộ Espace Alpe d'Huez mùa 2026–27"></a>
-    <figcaption>Toàn bộ khu Espace Alpe d'Huez 2026–27. Bấm vào ảnh để phóng to, kéo và chụm hai ngón để xem chi tiết.</figcaption></figure>
+  <figure class="pic"><a href="plan-pistes.jpg" data-hd="plan-pistes-hd.jpg" class="zoomable" aria-label="Phóng to bản đồ toàn khu"><img src="plan-pistes.jpg" width="3390" height="2339" loading="lazy" alt="Bản đồ pistes toàn bộ Espace Alpe d'Huez mùa 2026–27"></a>
+    <figcaption>Toàn bộ khu Espace Alpe d'Huez 2026–27. Bấm vào ảnh để phóng to, kéo và chụm hai ngón để xem chi tiết. Bản nét tự tải sau 1–2 giây.</figcaption></figure>
+  <div class="maplinks"><a href="plan-pistes.pdf" target="_blank" rel="noopener">Mở PDF gốc (nét nhất, 1 MB)</a></div>
   <p class="small">Hỏi lại ở quầy vé xem khu nào miễn phí trong tuần Noël.</p>
 </div></section>
 
@@ -423,15 +424,16 @@ function tick(){const now=Date.now(),ms=GO-now;
  $("count").hidden=true;$("cdlabel").textContent=now<END?"Đang trong chuyến đi, chúc trượt vui!":"Chuyến đi đã xong.";clearInterval(timer)}
 const timer=setInterval(tick,1000);tick();
 {
-const Z=$("zoom"),I=$("zimg"),P=new Map();let sc=1,tx=0,ty=0,b0=null;
-const ap=()=>{I.style.transform=`translate(${tx}px,${ty}px) scale(${sc})`};
-const base=()=>{const r=Z.getBoundingClientRect(),w=I.offsetWidth,h=I.offsetHeight;return{r,w,h,x:(r.width-w)/2,y:(r.height-h)/2}};
-function fit(){const g=base();sc=1;tx=g.x;ty=g.y;ap()}
+const Z=$("zoom"),I=$("zimg"),P=new Map();let sc=1,tx=0,ty=0,b0=null,w0=0,h0=0,mx0=8;
+const ap=()=>{I.style.width=w0*sc+"px";I.style.height=h0*sc+"px";I.style.transform=`translate(${tx}px,${ty}px)`};
+const base=()=>{const r=Z.getBoundingClientRect(),w=w0,h=h0;return{r,w,h,x:(r.width-w)/2,y:(r.height-h)/2}};
+function fit(){const q=Z.getBoundingClientRect(),k=Math.min(q.width/I.naturalWidth,q.height/I.naturalHeight,1);w0=I.naturalWidth*k;h0=I.naturalHeight*k;const g=base();sc=1;tx=g.x;ty=g.y;ap()}
 function clamp(){const g=base(),W=g.w*sc,H=g.h*sc;tx=W<=g.r.width?(g.r.width-W)/2:Math.min(0,Math.max(g.r.width-W,tx));ty=H<=g.r.height?(g.r.height-H)/2:Math.min(0,Math.max(g.r.height-H,ty))}
-function zoomAt(f,cx,cy){const n=Math.min(8,Math.max(1,sc*f));tx=cx-(cx-tx)*n/sc;ty=cy-(cy-ty)*n/sc;sc=n;clamp();ap()}
+function zoomAt(f,cx,cy){const n=Math.min(mx0,Math.max(1,sc*f));tx=cx-(cx-tx)*n/sc;ty=cy-(cy-ty)*n/sc;sc=n;clamp();ap()}
 I.style.position="absolute";I.style.left="0";I.style.top="0";
-window.openZoom=(src,alt)=>{I.src=src;I.alt=alt||"";Z.hidden=false;document.body.style.overflow="hidden";if(I.complete)fit();else I.onload=fit;$("zx").focus()};
-document.querySelectorAll(".zoomable").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();I.src=a.getAttribute("href");I.alt=a.querySelector("img").alt;Z.hidden=false;document.body.style.overflow="hidden";if(I.complete)fit();else I.onload=fit;$("zx").focus()}));
+window.openZoom=(src,alt)=>{mx0=8;I.onload=null;I.src=src;I.alt=alt||"";Z.hidden=false;document.body.style.overflow="hidden";if(I.complete)fit();else I.onload=fit;$("zx").focus()};
+document.querySelectorAll(".zoomable").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();const t=a.querySelector("img"),hd=a.dataset.hd;mx0=hd?16:8;I.onload=null;I.src=a.getAttribute("href");I.alt=t.alt;Z.hidden=false;document.body.style.overflow="hidden";if(I.complete)fit();else I.onload=fit;$("zx").focus();
+ if(hd){const n=new Image();n.src=hd;n.decode().then(()=>{if(!Z.hidden&&I.src===a.href){I.onload=null;I.src=hd;if(!w0)fit()}}).catch(()=>{})}}));
 const close=()=>{Z.hidden=true;document.body.style.overflow="";P.clear()};
 $("zx").onclick=close;addEventListener("keydown",e=>{if(e.key==="Escape"&&!Z.hidden)close()});
 const mid=()=>{const r=Z.getBoundingClientRect();return[r.width/2,r.height/2]};
